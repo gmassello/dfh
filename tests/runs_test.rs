@@ -1,5 +1,5 @@
 use dfh::commands::runs::{
-    format_run_row, format_run_detail, format_run_status_line, RunSummary, JobSummary,
+    JobSummary, RunSummary, format_run_detail, format_run_row, format_run_status_line,
 };
 
 #[test]

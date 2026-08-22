@@ -19,9 +19,6 @@ pub struct DevicesArgs {
     pub form_factor: Option<String>,
 }
 
-pub async fn execute(
-    _args: &DevicesArgs,
-    _config: &crate::config::Config,
-) -> anyhow::Result<()> {
+pub async fn execute(_args: &DevicesArgs, _config: &crate::config::Config) -> anyhow::Result<()> {
     anyhow::bail!("Not yet implemented")
 }

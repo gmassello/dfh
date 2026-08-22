@@ -20,12 +20,8 @@ async fn main() -> Result<()> {
         _ => None,
     });
 
-    let config = stored_config.merge_with_flags(
-        cli.profile,
-        cli.region,
-        cli.project,
-        output_format,
-    );
+    let config =
+        stored_config.merge_with_flags(cli.profile, cli.region, cli.project, output_format);
 
     match &cli.command {
         Commands::Run(args) => run::execute(args, &config).await,
@@ -44,12 +40,8 @@ async fn main() -> Result<()> {
         Commands::Devices(args) => devices::execute(args, &config).await,
         Commands::DevicePools { command } => match command {
             DevicePoolsCommands::List => device_pools::execute_list(&config).await,
-            DevicePoolsCommands::Create(args) => {
-                device_pools::execute_create(args, &config).await
-            }
-            DevicePoolsCommands::Delete(args) => {
-                device_pools::execute_delete(args, &config).await
-            }
+            DevicePoolsCommands::Create(args) => device_pools::execute_create(args, &config).await,
+            DevicePoolsCommands::Delete(args) => device_pools::execute_delete(args, &config).await,
         },
         Commands::Uploads { command } => match command {
             UploadsCommands::Create(args) => uploads::execute_create(args, &config).await,
@@ -57,9 +49,7 @@ async fn main() -> Result<()> {
         },
         Commands::Artifacts { command } => match command {
             ArtifactsCommands::List(args) => artifacts::execute_list(args, &config).await,
-            ArtifactsCommands::Download(args) => {
-                artifacts::execute_download(args, &config).await
-            }
+            ArtifactsCommands::Download(args) => artifacts::execute_download(args, &config).await,
         },
         Commands::Config { command } => match command {
             ConfigCommands::Set(args) => config_cmd::execute_set(args, &config).await,

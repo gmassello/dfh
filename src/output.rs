@@ -21,8 +21,7 @@ pub fn render_output<T: Serialize>(
 ) -> anyhow::Result<String> {
     match format {
         OutputFormat::Table => Ok(render_table(headers, rows)),
-        OutputFormat::Json => {
-            serde_json::to_string_pretty(json_data).map_err(|e| anyhow::anyhow!("JSON serialization failed: {e}"))
-        }
+        OutputFormat::Json => serde_json::to_string_pretty(json_data)
+            .map_err(|e| anyhow::anyhow!("JSON serialization failed: {e}")),
     }
 }

@@ -20,10 +20,7 @@ pub struct DownloadArgs {
     pub r#type: Option<String>,
 }
 
-pub async fn execute_list(
-    _args: &ListArgs,
-    _config: &crate::config::Config,
-) -> anyhow::Result<()> {
+pub async fn execute_list(_args: &ListArgs, _config: &crate::config::Config) -> anyhow::Result<()> {
     anyhow::bail!("Not yet implemented")
 }
 

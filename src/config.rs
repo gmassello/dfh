@@ -28,8 +28,8 @@ pub struct Config {
 
 impl Config {
     pub fn config_path() -> Result<PathBuf> {
-        let config_dir = dirs::config_dir()
-            .context("Could not determine config directory for your platform")?;
+        let config_dir =
+            dirs::config_dir().context("Could not determine config directory for your platform")?;
         Ok(config_dir.join("dfh").join("config.toml"))
     }
 
@@ -48,11 +48,11 @@ impl Config {
     pub fn save(&self) -> Result<()> {
         let path = Self::config_path()?;
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("Failed to create config directory: {}", parent.display()))?;
+            fs::create_dir_all(parent).with_context(|| {
+                format!("Failed to create config directory: {}", parent.display())
+            })?;
         }
-        let content = toml::to_string_pretty(self)
-            .context("Failed to serialize config")?;
+        let content = toml::to_string_pretty(self).context("Failed to serialize config")?;
         fs::write(&path, &content)
             .with_context(|| format!("Failed to write config file: {}", path.display()))?;
 

@@ -31,9 +31,6 @@ pub struct RunArgs {
     pub timeout: u32,
 }
 
-pub async fn execute(
-    _args: &RunArgs,
-    _config: &crate::config::Config,
-) -> anyhow::Result<()> {
+pub async fn execute(_args: &RunArgs, _config: &crate::config::Config) -> anyhow::Result<()> {
     anyhow::bail!("Not yet implemented")
 }

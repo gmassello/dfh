@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use aws_sdk_devicefarm::Client;
 use clap::Args;
 use indicatif::{ProgressBar, ProgressStyle};
@@ -102,9 +102,7 @@ pub fn format_run_status_line(
         None => String::new(),
     };
     let counters = if failed > 0 || errored > 0 {
-        format!(
-            " | {passed}/{total} passed, {failed} failed, {errored} errored"
-        )
+        format!(" | {passed}/{total} passed, {failed} failed, {errored} errored")
     } else {
         format!(" | {passed}/{total} passed")
     };
@@ -112,10 +110,9 @@ pub fn format_run_status_line(
 }
 
 fn resolve_project_arn(config: &Config) -> Result<String> {
-    config
-        .default_project
-        .clone()
-        .context("No project specified. Use --project or set a default with `dfh projects set-default`")
+    config.default_project.clone().context(
+        "No project specified. Use --project or set a default with `dfh projects set-default`",
+    )
 }
 
 async fn fetch_runs(client: &Client, project_arn: &str) -> Result<Vec<RunSummary>> {
@@ -126,20 +123,43 @@ async fn fetch_runs(client: &Client, project_arn: &str) -> Result<Vec<RunSummary
         .await
         .context("Failed to list runs")?;
 
-    let runs = resp.runs().iter().map(|r| {
-        let counters = r.counters();
-        RunSummary {
-            name: r.name().unwrap_or("unnamed").to_string(),
-            arn: r.arn().unwrap_or("").to_string(),
-            status: r.status().map(|s| s.as_str().to_string()).unwrap_or_default(),
-            result: r.result().map(|r| r.as_str().to_string()),
-            total_jobs: counters.map(|c| c.total()).flatten().map(|v| v as u32).unwrap_or(0),
-            passed: counters.map(|c| c.passed()).flatten().map(|v| v as u32).unwrap_or(0),
-            failed: counters.map(|c| c.failed()).flatten().map(|v| v as u32).unwrap_or(0),
-            errored: counters.map(|c| c.errored()).flatten().map(|v| v as u32).unwrap_or(0),
-            created: r.created().map(|d| d.to_string()).unwrap_or_default(),
-        }
-    }).collect();
+    let runs = resp
+        .runs()
+        .iter()
+        .map(|r| {
+            let counters = r.counters();
+            RunSummary {
+                name: r.name().unwrap_or("unnamed").to_string(),
+                arn: r.arn().unwrap_or("").to_string(),
+                status: r
+                    .status()
+                    .map(|s| s.as_str().to_string())
+                    .unwrap_or_default(),
+                result: r.result().map(|r| r.as_str().to_string()),
+                total_jobs: counters
+                    .map(|c| c.total())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                passed: counters
+                    .map(|c| c.passed())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                failed: counters
+                    .map(|c| c.failed())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                errored: counters
+                    .map(|c| c.errored())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                created: r.created().map(|d| d.to_string()).unwrap_or_default(),
+            }
+        })
+        .collect();
 
     Ok(runs)
 }
@@ -158,12 +178,31 @@ async fn fetch_run(client: &Client, arn: &str) -> Result<RunSummary> {
     Ok(RunSummary {
         name: r.name().unwrap_or("unnamed").to_string(),
         arn: r.arn().unwrap_or("").to_string(),
-        status: r.status().map(|s| s.as_str().to_string()).unwrap_or_default(),
+        status: r
+            .status()
+            .map(|s| s.as_str().to_string())
+            .unwrap_or_default(),
         result: r.result().map(|r| r.as_str().to_string()),
-        total_jobs: counters.map(|c| c.total()).flatten().map(|v| v as u32).unwrap_or(0),
-        passed: counters.map(|c| c.passed()).flatten().map(|v| v as u32).unwrap_or(0),
-        failed: counters.map(|c| c.failed()).flatten().map(|v| v as u32).unwrap_or(0),
-        errored: counters.map(|c| c.errored()).flatten().map(|v| v as u32).unwrap_or(0),
+        total_jobs: counters
+            .map(|c| c.total())
+            .flatten()
+            .map(|v| v as u32)
+            .unwrap_or(0),
+        passed: counters
+            .map(|c| c.passed())
+            .flatten()
+            .map(|v| v as u32)
+            .unwrap_or(0),
+        failed: counters
+            .map(|c| c.failed())
+            .flatten()
+            .map(|v| v as u32)
+            .unwrap_or(0),
+        errored: counters
+            .map(|c| c.errored())
+            .flatten()
+            .map(|v| v as u32)
+            .unwrap_or(0),
         created: r.created().map(|d| d.to_string()).unwrap_or_default(),
     })
 }
@@ -176,21 +215,41 @@ async fn fetch_jobs(client: &Client, run_arn: &str) -> Result<Vec<JobSummary>> {
         .await
         .context("Failed to list jobs")?;
 
-    let jobs = resp.jobs().iter().map(|j| {
-        let counters = j.counters();
-        let device_name = j.device().map(|d| {
-            d.name().unwrap_or("unknown").to_string()
-        }).unwrap_or_else(|| "unknown".to_string());
+    let jobs = resp
+        .jobs()
+        .iter()
+        .map(|j| {
+            let counters = j.counters();
+            let device_name = j
+                .device()
+                .map(|d| d.name().unwrap_or("unknown").to_string())
+                .unwrap_or_else(|| "unknown".to_string());
 
-        JobSummary {
-            device_name,
-            status: j.status().map(|s| s.as_str().to_string()).unwrap_or_default(),
-            result: j.result().map(|r| r.as_str().to_string()),
-            passed: counters.map(|c| c.passed()).flatten().map(|v| v as u32).unwrap_or(0),
-            failed: counters.map(|c| c.failed()).flatten().map(|v| v as u32).unwrap_or(0),
-            errored: counters.map(|c| c.errored()).flatten().map(|v| v as u32).unwrap_or(0),
-        }
-    }).collect();
+            JobSummary {
+                device_name,
+                status: j
+                    .status()
+                    .map(|s| s.as_str().to_string())
+                    .unwrap_or_default(),
+                result: j.result().map(|r| r.as_str().to_string()),
+                passed: counters
+                    .map(|c| c.passed())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                failed: counters
+                    .map(|c| c.failed())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+                errored: counters
+                    .map(|c| c.errored())
+                    .flatten()
+                    .map(|v| v as u32)
+                    .unwrap_or(0),
+            }
+        })
+        .collect();
 
     Ok(jobs)
 }
