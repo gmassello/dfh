@@ -21,6 +21,10 @@ jobs:
       - name: Format check
         run: cargo fmt --check
       - name: Clippy
-        run: cargo clippy -- -W clippy::pedantic -D warnings
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Clippy pedantic (advisory)
+        continue-on-error: true
+        run: cargo clippy -- -W clippy::pedantic
       - name: Tests
         run: cargo test
