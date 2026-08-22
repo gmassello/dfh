@@ -59,7 +59,7 @@ pub struct JobSummary {
     pub errored: u32,
 }
 
-#[must_use] 
+#[must_use]
 pub fn format_run_row(run: &RunSummary) -> Vec<String> {
     let result_str = run.result.as_deref().unwrap_or("-");
     let counters = format!("{}/{} passed", run.passed, run.total_jobs);
@@ -72,7 +72,7 @@ pub fn format_run_row(run: &RunSummary) -> Vec<String> {
     ]
 }
 
-#[must_use] 
+#[must_use]
 pub fn format_run_detail(jobs: &[JobSummary]) -> (Vec<&'static str>, Vec<Vec<String>>) {
     let headers = vec!["Device", "Status", "Result", "Passed", "Failed", "Errored"];
     let rows: Vec<Vec<String>> = jobs
@@ -91,7 +91,7 @@ pub fn format_run_detail(jobs: &[JobSummary]) -> (Vec<&'static str>, Vec<Vec<Str
     (headers, rows)
 }
 
-#[must_use] 
+#[must_use]
 pub fn format_run_status_line(
     status: &str,
     result: Option<&str>,
@@ -151,7 +151,10 @@ async fn fetch_runs(client: &Client, project_arn: &str) -> Result<Vec<RunSummary
                 errored: counters
                     .and_then(aws_sdk_devicefarm::types::Counters::errored)
                     .map_or(0, |v| v as u32),
-                created: r.created().map(std::string::ToString::to_string).unwrap_or_default(),
+                created: r
+                    .created()
+                    .map(std::string::ToString::to_string)
+                    .unwrap_or_default(),
             }
         })
         .collect();
@@ -190,7 +193,10 @@ async fn fetch_run(client: &Client, arn: &str) -> Result<RunSummary> {
         errored: counters
             .and_then(aws_sdk_devicefarm::types::Counters::errored)
             .map_or(0, |v| v as u32),
-        created: r.created().map(std::string::ToString::to_string).unwrap_or_default(),
+        created: r
+            .created()
+            .map(std::string::ToString::to_string)
+            .unwrap_or_default(),
     })
 }
 
@@ -207,8 +213,10 @@ async fn fetch_jobs(client: &Client, run_arn: &str) -> Result<Vec<JobSummary>> {
         .iter()
         .map(|j| {
             let counters = j.counters();
-            let device_name = j
-                .device().map_or_else(|| "unknown".to_string(), |d| d.name().unwrap_or("unknown").to_string());
+            let device_name = j.device().map_or_else(
+                || "unknown".to_string(),
+                |d| d.name().unwrap_or("unknown").to_string(),
+            );
 
             JobSummary {
                 device_name,

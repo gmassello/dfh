@@ -13,7 +13,6 @@ pub enum OutputFormat {
     Json,
 }
 
-
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
     pub profile: Option<String>,
@@ -64,7 +63,7 @@ impl Config {
         Ok(())
     }
 
-    #[must_use] 
+    #[must_use]
     pub fn merge_with_flags(
         &self,
         profile: Option<String>,
