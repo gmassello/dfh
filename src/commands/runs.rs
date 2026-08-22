@@ -59,6 +59,7 @@ pub struct JobSummary {
     pub errored: u32,
 }
 
+#[must_use] 
 pub fn format_run_row(run: &RunSummary) -> Vec<String> {
     let result_str = run.result.as_deref().unwrap_or("-");
     let counters = format!("{}/{} passed", run.passed, run.total_jobs);
@@ -71,6 +72,7 @@ pub fn format_run_row(run: &RunSummary) -> Vec<String> {
     ]
 }
 
+#[must_use] 
 pub fn format_run_detail(jobs: &[JobSummary]) -> (Vec<&'static str>, Vec<Vec<String>>) {
     let headers = vec!["Device", "Status", "Result", "Passed", "Failed", "Errored"];
     let rows: Vec<Vec<String>> = jobs
@@ -89,6 +91,7 @@ pub fn format_run_detail(jobs: &[JobSummary]) -> (Vec<&'static str>, Vec<Vec<Str
     (headers, rows)
 }
 
+#[must_use] 
 pub fn format_run_status_line(
     status: &str,
     result: Option<&str>,
@@ -137,26 +140,18 @@ async fn fetch_runs(client: &Client, project_arn: &str) -> Result<Vec<RunSummary
                     .unwrap_or_default(),
                 result: r.result().map(|r| r.as_str().to_string()),
                 total_jobs: counters
-                    .map(|c| c.total())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::total)
+                    .map_or(0, |v| v as u32),
                 passed: counters
-                    .map(|c| c.passed())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::passed)
+                    .map_or(0, |v| v as u32),
                 failed: counters
-                    .map(|c| c.failed())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::failed)
+                    .map_or(0, |v| v as u32),
                 errored: counters
-                    .map(|c| c.errored())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
-                created: r.created().map(|d| d.to_string()).unwrap_or_default(),
+                    .and_then(aws_sdk_devicefarm::types::Counters::errored)
+                    .map_or(0, |v| v as u32),
+                created: r.created().map(std::string::ToString::to_string).unwrap_or_default(),
             }
         })
         .collect();
@@ -184,26 +179,18 @@ async fn fetch_run(client: &Client, arn: &str) -> Result<RunSummary> {
             .unwrap_or_default(),
         result: r.result().map(|r| r.as_str().to_string()),
         total_jobs: counters
-            .map(|c| c.total())
-            .flatten()
-            .map(|v| v as u32)
-            .unwrap_or(0),
+            .and_then(aws_sdk_devicefarm::types::Counters::total)
+            .map_or(0, |v| v as u32),
         passed: counters
-            .map(|c| c.passed())
-            .flatten()
-            .map(|v| v as u32)
-            .unwrap_or(0),
+            .and_then(aws_sdk_devicefarm::types::Counters::passed)
+            .map_or(0, |v| v as u32),
         failed: counters
-            .map(|c| c.failed())
-            .flatten()
-            .map(|v| v as u32)
-            .unwrap_or(0),
+            .and_then(aws_sdk_devicefarm::types::Counters::failed)
+            .map_or(0, |v| v as u32),
         errored: counters
-            .map(|c| c.errored())
-            .flatten()
-            .map(|v| v as u32)
-            .unwrap_or(0),
-        created: r.created().map(|d| d.to_string()).unwrap_or_default(),
+            .and_then(aws_sdk_devicefarm::types::Counters::errored)
+            .map_or(0, |v| v as u32),
+        created: r.created().map(std::string::ToString::to_string).unwrap_or_default(),
     })
 }
 
@@ -221,9 +208,7 @@ async fn fetch_jobs(client: &Client, run_arn: &str) -> Result<Vec<JobSummary>> {
         .map(|j| {
             let counters = j.counters();
             let device_name = j
-                .device()
-                .map(|d| d.name().unwrap_or("unknown").to_string())
-                .unwrap_or_else(|| "unknown".to_string());
+                .device().map_or_else(|| "unknown".to_string(), |d| d.name().unwrap_or("unknown").to_string());
 
             JobSummary {
                 device_name,
@@ -233,20 +218,14 @@ async fn fetch_jobs(client: &Client, run_arn: &str) -> Result<Vec<JobSummary>> {
                     .unwrap_or_default(),
                 result: j.result().map(|r| r.as_str().to_string()),
                 passed: counters
-                    .map(|c| c.passed())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::passed)
+                    .map_or(0, |v| v as u32),
                 failed: counters
-                    .map(|c| c.failed())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::failed)
+                    .map_or(0, |v| v as u32),
                 errored: counters
-                    .map(|c| c.errored())
-                    .flatten()
-                    .map(|v| v as u32)
-                    .unwrap_or(0),
+                    .and_then(aws_sdk_devicefarm::types::Counters::errored)
+                    .map_or(0, |v| v as u32),
             }
         })
         .collect();
@@ -272,7 +251,7 @@ pub async fn execute_list(args: &ListArgs, config: &Config) -> Result<()> {
         println!("{output}");
     } else {
         let headers = &["Name", "Status", "Result", "Devices", "Created"];
-        let rows: Vec<Vec<String>> = runs.iter().map(|r| format_run_row(r)).collect();
+        let rows: Vec<Vec<String>> = runs.iter().map(format_run_row).collect();
         let output = render_output(&config.output_format, headers, &rows, &runs)?;
         println!("{output}");
     }

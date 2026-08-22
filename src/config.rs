@@ -6,16 +6,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[derive(Default)]
 pub enum OutputFormat {
+    #[default]
     Table,
     Json,
 }
 
-impl Default for OutputFormat {
-    fn default() -> Self {
-        Self::Table
-    }
-}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
@@ -67,6 +64,7 @@ impl Config {
         Ok(())
     }
 
+    #[must_use] 
     pub fn merge_with_flags(
         &self,
         profile: Option<String>,

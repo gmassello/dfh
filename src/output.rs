@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use crate::config::OutputFormat;
 
+#[must_use] 
 pub fn render_table(headers: &[&str], rows: &[Vec<String>]) -> String {
     let mut table = Table::new();
     table.set_content_arrangement(ContentArrangement::Dynamic);
